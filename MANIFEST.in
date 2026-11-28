@@ -1,3 +1,5 @@
-# Include all templates and static files
+include README.md
 recursive-include wagtail_all_in_one_accessibility/templates *
 recursive-include wagtail_all_in_one_accessibility/static *
+global-exclude __pycache__
+global-exclude *.py[co]

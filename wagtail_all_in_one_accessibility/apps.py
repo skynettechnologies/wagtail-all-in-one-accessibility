@@ -30,23 +30,18 @@ class WagtailAllInOneAccessibilityConfig(AppConfig):
     def ready(self):
         # Make sure a settings row always exists once migrations have run.
         post_migrate.connect(_ensure_default_settings, sender=self)
-        # NOTE: domain registration (add-user-domain) is intentionally NOT
-        # triggered here at process startup any more. It's now triggered
-        # from context_processors.admin_AIOA(), the moment the widget
-        # <script> tag is actually injected into a front-end page request --
-        # i.e. registration reflects real visitor traffic to a real domain,
-        # rather than firing (and re-firing on every autoreload/restart) at
-        # app startup. See registration.register_domain().
+        # NOTE: domain registration (add-user-domain) is NOT done here. It
+        # happens when an admin opens the settings page (views.route, action
+        # registerDomain -> aioa/skynet_widget.register_domain).
 
 
 def _ensure_default_settings(sender, **kwargs):
     """
     Runs after every `manage.py migrate`.
 
-    BaseGenericSetting already creates a row on first access (see
-    `AllInOneAccessibility.load()`), but this is a safety net for the case
-    where the row was deleted manually after being created. It never
-    overwrites values an admin has already saved.
+    Keeps the legacy settings row in place (the settings page itself stores
+    nothing locally -- the widget settings live at Skynet). It never
+    overwrites an existing row.
     """
     try:
         from .models import AllInOneAccessibility

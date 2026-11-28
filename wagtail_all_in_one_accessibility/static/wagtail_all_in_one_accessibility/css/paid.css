@@ -1,0 +1,89 @@
+/**
+ * All in One Accessibility settings
+ * paid.css
+ *
+ * Paid Features tab: widget position for mobile (the desktop position grid
+ * with phone glyphs), link fields with an icon title and switches.
+ */
+
+/* ---------- Link fields ---------- */
+
+/* Card title with a purple icon tile; the title is also the field label */
+.aioa-feature-title { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 17px; font-weight: 700; }
+.aioa-feature-title label { cursor: pointer; }
+.aioa-feature-icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--btn-primary); color: #fff; }
+.aioa-feature-icon svg { width: 18px; height: 18px; }
+
+/* Link icon inside the field */
+.aioa-affix-icon { display: grid; place-items: center; padding-left: 13px; color: var(--muted); }
+.aioa-affix-icon svg { width: 18px; height: 18px; }
+.aioa-link-input input { padding-left: 10px; }
+
+/* ---------- Switches ---------- */
+
+.aioa-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.aioa-toggle-card { display: flex; align-items: center; gap: 14px; padding: 18px 22px; font-weight: 600; cursor: pointer; }
+.aioa-toggle-card:hover { border-color: var(--border-strong); }
+
+/* Native checkbox drawn as a switch (role="switch" in the markup).
+   Wagtail draws its own checkbox (appearance, border, background and a check mark on ::before),
+   so everything it sets is reset here: a plain pill with a round knob, no tick mark. */
+.aioa-toggle-card { user-select: none; }
+
+.aioa-root input[type="checkbox"].aioa-switch {
+  -webkit-appearance: none; appearance: none;
+  position: relative; display: inline-block; box-sizing: border-box; flex: 0 0 auto;
+  width: 44px; min-width: 44px; height: 24px; min-height: 0; margin: 0; padding: 0;
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  background-color: var(--border-strong); background-image: none;
+  box-shadow: none; outline: none; cursor: pointer; vertical-align: middle;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+/* The knob. Wagtail turns the ::before of a checked checkbox into a check mark with
+   mask-image: check.svg, so the mask is removed here, in every state. */
+.aioa-root input[type="checkbox"].aioa-switch::before,
+.aioa-root input[type="checkbox"].aioa-switch:checked::before,
+.aioa-root input[type="checkbox"].aioa-switch:hover::before,
+.aioa-root input[type="checkbox"].aioa-switch:focus::before {
+  content: "" !important; display: block !important; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+  border: 0; border-radius: 50%; background: #fff !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  -webkit-mask: none !important; mask: none !important; -webkit-mask-image: none !important; mask-image: none !important;
+  transition: transform .18s ease;
+}
+.aioa-root input[type="checkbox"].aioa-switch::before { transform: translateX(0); }
+/* No check mark of any kind in ::after either */
+.aioa-root input[type="checkbox"].aioa-switch::after,
+.aioa-root input[type="checkbox"].aioa-switch:checked::after,
+.aioa-root input[type="checkbox"].aioa-switch:hover::after,
+.aioa-root input[type="checkbox"].aioa-switch:focus::after {
+  content: none !important; display: none !important; background: none !important; -webkit-mask: none !important; mask: none !important;
+}
+
+.aioa-root input[type="checkbox"].aioa-switch:hover { background-color: var(--muted); border-color: var(--muted); }
+.aioa-root input[type="checkbox"].aioa-switch:checked,
+.aioa-root input[type="checkbox"].aioa-switch:checked:hover {
+  background-color: var(--btn-primary); background-image: none; border-color: var(--btn-primary);
+}
+.aioa-root input[type="checkbox"].aioa-switch:checked::before { transform: translateX(20px) !important; }
+.aioa-root input[type="checkbox"].aioa-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.aioa-root input[type="checkbox"].aioa-switch:disabled { opacity: .5; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aioa-root input[type="checkbox"].aioa-switch, .aioa-root input[type="checkbox"].aioa-switch::before { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .aioa-root input[type="checkbox"].aioa-switch { border: 1px solid CanvasText; background-color: Canvas; }
+  .aioa-root input[type="checkbox"].aioa-switch::before { background: CanvasText !important; box-shadow: none; }
+  .aioa-root input[type="checkbox"].aioa-switch:checked { background-color: Highlight; border-color: Highlight; }
+  .aioa-root input[type="checkbox"].aioa-switch:checked::before { background: HighlightText !important; }
+}
+
+/* ---------- Widget position for mobile ---------- */
+
+.aioa-switch-head { display: flex; align-items: center; gap: 14px; }
+.aioa-switch-head h2 label { cursor: pointer; }
+#mobile-position-body { margin-top: 18px; }
+
+/* Same grid as the desktop position (settings.css); the glyphs are phone shaped */
+.aioa-glyph.is-phone { width: 16px; height: 24px; border-radius: 4px; }

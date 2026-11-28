@@ -1,0 +1,24 @@
+{% comment %}
+  Tabs above the settings (js/tabs.js):
+    Appearance Design   - color, widget size, position, icon type and icon size
+    Paid Features       - widget position for mobile, links, widget behavior
+    Accessibility Score - scan results of the website
+  Printed in the free plan order; on a paid plan AIOA.tabs.setPlan moves them to
+  Accessibility Score, Paid Features, Appearance Design.
+  The last two show a lock while the website is not on a paid plan.
+{% endcomment %}
+<div class="aioa-tabs" role="tablist" aria-label="Settings">
+  {% for tab in tabs %}
+    <button type="button" role="tab" class="aioa-tab" id="tab-{{ tab.id }}" data-tab="{{ tab.id }}"
+      aria-controls="panel-{{ tab.id }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+      <span class="aioa-tab-label">{{ tab.label }}</span>
+      {% if tab.locked %}
+        <!-- Lock: shown while the website is not on a paid plan (AIOA.tabs.setPlan) -->
+        <span class="aioa-tab-lock" data-tab-lock hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+          <span class="visually-hidden">(paid plan)</span>
+        </span>
+      {% endif %}
+    </button>
+  {% endfor %}
+</div>

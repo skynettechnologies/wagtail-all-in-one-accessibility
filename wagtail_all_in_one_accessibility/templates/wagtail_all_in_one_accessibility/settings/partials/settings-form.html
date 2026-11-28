@@ -1,0 +1,40 @@
+{% comment %}
+  Tabs + widget settings form. Each Appearance Design section lives in
+  partials/settings/, the paid tabs in paid-features.html and accessibility-score.html.
+  The form is read and filled by js/settings-form.js (+ paid-features.js)
+  and saved by js/save.js. The save bar shows on Appearance Design, and on Paid Features
+  on a paid plan (js/tabs.js). It is not a Django form: nothing is posted to Wagtail,
+  the settings are saved straight to Skynet.
+{% endcomment %}
+{% include 'wagtail_all_in_one_accessibility/settings/partials/tabs.html' %}
+
+<form id="widget-form" name="widget-form" class="aioa-form" novalidate>
+
+  <!-- Appearance Design -->
+  <div class="aioa-tabpanel" role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" tabindex="0">
+    <div class="aioa-columns">
+      {% include 'wagtail_all_in_one_accessibility/settings/partials/settings/color.html' %}
+      {% include 'wagtail_all_in_one_accessibility/settings/partials/settings/widget-size.html' %}
+    </div>
+
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/settings/position.html' %}
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/settings/icon-type.html' %}
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/settings/icon-size.html' %}
+  </div>
+
+  <!-- Paid Features -->
+  <div class="aioa-tabpanel" role="tabpanel" id="panel-paid" aria-labelledby="tab-paid" tabindex="0" hidden>
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/paid-features.html' %}
+  </div>
+
+  <!-- Accessibility Score -->
+  <div class="aioa-tabpanel" role="tabpanel" id="panel-score" aria-labelledby="tab-score" tabindex="0" hidden>
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/accessibility-score.html' %}
+  </div>
+
+  <!-- Save bar (Appearance Design, and Paid Features on a paid plan); stays at the bottom of the screen while scrolling -->
+  <div id="save-area">
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/settings/save-bar.html' %}
+  </div>
+
+</form>

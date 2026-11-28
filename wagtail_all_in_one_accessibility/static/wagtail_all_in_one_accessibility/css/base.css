@@ -1,0 +1,57 @@
+/**
+ * All in One Accessibility settings
+ * base.css
+ *
+ * Scoped reset, typography and page layout. The page lives inside the Wagtail
+ * admin, so nothing here targets html, body or bare elements outside .aioa-root.
+ * The reset uses :where() inside .aioa-root: it is stronger than Wagtail's own element rules
+ * (h2, p, label, input ...) but never stronger than a component class, which comes later.
+ */
+
+/* ---------- Reset (inside the page only) ---------- */
+
+.aioa-root, .aioa-root *, .aioa-root *::before, .aioa-root *::after { box-sizing: border-box; }
+.aioa-root [hidden] { display: none !important; }
+
+.aioa-root {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.aioa-root :where(h1, h2, h3, p) { margin: 0; padding: 0; color: inherit; text-transform: none; letter-spacing: normal; }
+.aioa-root :where(h2, h3) { font-family: inherit; line-height: 1.3; }
+.aioa-root :where(a) { color: var(--link); }
+.aioa-root :where(button, input, select) { font: inherit; color: inherit; }
+.aioa-root :where(label) { display: revert; margin: 0; padding: 0; float: none; width: auto; font-weight: inherit; color: inherit; }
+.aioa-root :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Hidden on screen, still read by screen readers */
+.aioa-root .visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Page ---------- */
+
+/* .aioa-page is the size container of the responsive rules (see responsive.css):
+   they follow the width of the content area, not of the browser window, because
+   the Wagtail sidebar takes a part of it. */
+.aioa-page { container: aioa / inline-size; max-width: 900px; margin: 0 auto; }
+.aioa-inner { padding: 8px 20px 44px; }
+
+/* ---------- Header: logo and title ---------- */
+
+.aioa-root .aioa-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+}
+.aioa-root .aioa-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.aioa-root .aioa-logo { width: 48px; height: 48px; flex-shrink: 0; }
+.aioa-root .aioa-logo-circle { fill: var(--brand); } /* official logo purple in both themes */
+.aioa-root .aioa-brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.aioa-root .aioa-brand h1 sup { font-size: .55em; font-weight: 700; }
+.aioa-root .aioa-brand p { font-size: 13.5px; color: var(--muted); }
+
+/* Plugin intro under the Wagtail page header */
+.aioa-intro { margin: 0 0 4px; color: var(--muted); }

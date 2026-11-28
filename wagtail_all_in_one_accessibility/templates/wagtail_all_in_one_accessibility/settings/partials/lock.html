@@ -1,0 +1,20 @@
+{% comment %}
+  Free plan overlay for a paid tab: centered card over the blurred tab content,
+  with the free trial text and the "Upgrade to Paid Plan" button.
+  Shown / hidden by AIOA.tabs.setPlan (js/tabs.js).
+
+  lock_id   id prefix for the card text (aria-labelledby), e.g. "paid-lock"
+  lock_mod  extra class: "" (card near the top) or "is-center" (short content)
+{% endcomment %}
+<div class="aioa-lock {{ lock_mod }}" hidden>
+  <div class="aioa-lock-card" role="group" aria-labelledby="{{ lock_id }}-text">
+    <span class="aioa-lock-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+    </span>
+    <p class="aioa-lock-text" id="{{ lock_id }}-text">Try a 10-day free trial to view all 90+ features.</p>
+    <a href="{{ upgrade_url }}" data-upgrade-link target="_blank" rel="noopener" class="aioa-btn aioa-btn-primary">
+      Upgrade to Paid Plan
+      <span class="visually-hidden">(opens in a new tab)</span>
+    </a>
+  </div>
+</div>

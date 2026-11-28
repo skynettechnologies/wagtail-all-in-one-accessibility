@@ -1,0 +1,13 @@
+{% comment %}
+  Paid Features > widget behavior switches (sent as 1 / 0)
+    widget_leave_page  Enable External Link Navigation On Widget
+    is_sound_disabled  Disable Open Close sound on Widget
+{% endcomment %}
+<div class="aioa-pair">
+  {% for toggle in paid_toggles %}
+    <label class="aioa-card aioa-toggle-card" for="{{ toggle.name }}">
+      <input type="checkbox" role="switch" class="aioa-switch" id="{{ toggle.name }}" name="{{ toggle.name }}" value="1" />
+      <span>{{ toggle.label }}</span>
+    </label>
+  {% endfor %}
+</div>

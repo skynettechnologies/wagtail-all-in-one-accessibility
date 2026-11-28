@@ -1,0 +1,89 @@
+/**
+ * All in One Accessibility settings
+ * tokens.css
+ *
+ * Colors, shapes and the control height. Everything is scoped to .aioa-root
+ * (the wrapper in settings/layout.html), so nothing leaks into the Wagtail admin.
+ *
+ * THEME: the page follows the Wagtail admin theme (Account settings > Theme:
+ * Light, Dark or System; also the contrast setting).
+ *   - Neutrals (surfaces, text, borders) are Wagtail's own --w-color-* variables,
+ *     which Wagtail redefines for every theme, so they always match the admin.
+ *     The value after each comma is the fallback for a Wagtail without that variable.
+ *   - Only the purple brand accents have their own light / dark values below.
+ *     Dark applies for html.w-theme-dark, and for html.w-theme-system when the
+ *     operating system is dark. The two dark blocks must stay identical.
+ */
+
+.aioa-root {
+  /* Brand */
+  --brand: #420083;
+  --widget-color: #420083;      /* chosen widget color, set by js/settings-form.js */
+
+  /* Surfaces and text: from the Wagtail admin theme */
+  --bg: var(--w-color-surface-page, #ffffff);
+  --surface: var(--w-color-surface-dashboard-panel, #ffffff);
+  --surface-2: var(--w-color-surface-header, #f7f7f9);   /* light fill: sub panels, field add-ons */
+  --border: var(--w-color-border-furniture, #dcdce2);
+  --border-strong: var(--w-color-border-field-default, #b9b9c3);
+  --text: var(--w-color-text-context, #1f1f24);
+  --muted: var(--w-color-text-meta, #5f5f6b);
+
+  /* Brand accents (light) */
+  --link: #420083;
+  --accent: #420083;
+  --accent-soft: #f3eefa;
+  --focus: #6d28d9;
+  --btn-primary: #420083;
+  --btn-primary-hover: #33006a;
+
+  /* Status (light) */
+  --success: #15803d;
+  --success-soft: #e8f5ec;
+  --warning: #b45309;
+  --warning-soft: #fdf3e2;
+  --danger: var(--w-color-text-error, #b42318);
+
+  /* Shape: one radius for blocks, a smaller one for things inside them */
+  --radius: 10px;               /* cards, notices, save bar, toasts */
+  --radius-sm: 7px;             /* buttons, inputs, options */
+
+  /* Height of buttons, inputs and the color swatch */
+  --control-h: 42px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .05);
+
+  /* White check mark: selected icon badge, upgrade banner list */
+  --check-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+/* Dark: Wagtail theme "Dark" */
+html.w-theme-dark .aioa-root {
+  --link: #c4a8ff;
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, .12);
+  --focus: #c4a8ff;
+  --btn-primary: #6d28d9;
+  --btn-primary-hover: #5b21b6;
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, .12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, .12);
+  --shadow: none;
+}
+
+/* Dark: Wagtail theme "System" while the operating system is dark */
+@media (prefers-color-scheme: dark) {
+  html.w-theme-system .aioa-root {
+    --link: #c4a8ff;
+    --accent: #a78bfa;
+    --accent-soft: rgba(167, 139, 250, .12);
+    --focus: #c4a8ff;
+    --btn-primary: #6d28d9;
+    --btn-primary-hover: #5b21b6;
+    --success: #4ade80;
+    --success-soft: rgba(74, 222, 128, .12);
+    --warning: #fbbf24;
+    --warning-soft: rgba(251, 191, 36, .12);
+    --shadow: none;
+  }
+}

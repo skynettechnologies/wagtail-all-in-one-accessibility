@@ -1,0 +1,14 @@
+{% comment %}
+  Paid Features tab. Read, filled and checked by js/paid-features.js and
+  saved together with the Appearance Design settings (paid plans only).
+  Free plan: the content is blurred and inert, with the
+  upgrade overlay on top (partials/lock.html).
+{% endcomment %}
+<div class="aioa-lockable">
+  <div class="aioa-lock-content aioa-stack">
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/paid/mobile-position.html' %}
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/paid/links.html' %}
+    {% include 'wagtail_all_in_one_accessibility/settings/partials/paid/toggles.html' %}
+  </div>
+  {% include 'wagtail_all_in_one_accessibility/settings/partials/lock.html' with lock_id='paid-lock' lock_mod='' %}
+</div>

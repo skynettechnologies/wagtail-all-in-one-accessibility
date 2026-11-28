@@ -1,0 +1,24 @@
+{% comment %}
+  Settings > Icon type
+  The icon visitors click to open the widget (aioa-icon-type-1 ... aioa-icon-type-29),
+  shown in the chosen widget color. Icons are bundled in static/accessibility/images/icons.
+{% endcomment %}
+<section class="aioa-card" aria-labelledby="icon-type-title">
+  <h2 id="icon-type-title">Icon type</h2>
+  <p class="aioa-desc">The icon visitors click to open the widget.</p>
+
+  <fieldset class="aioa-fieldset">
+    <legend class="visually-hidden">Select icon type</legend>
+    <div class="aioa-icon-grid">
+      {% for icon in icon_types %}
+        <div class="aioa-icon-option">
+          <input type="radio" class="aioa-radio" id="edit-type-{{ icon.n }}" name="aioa_icon_type" value="{{ icon.value }}" {% if icon.n == 1 %}checked{% endif %} />
+          <label for="edit-type-{{ icon.n }}" class="aioa-icon-label">
+            <span class="aioa-icon"><img src="{{ icon.url }}" alt="" width="32" height="32" loading="lazy" /></span>
+            <span class="visually-hidden">Type {{ icon.n }}</span>
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+</section>

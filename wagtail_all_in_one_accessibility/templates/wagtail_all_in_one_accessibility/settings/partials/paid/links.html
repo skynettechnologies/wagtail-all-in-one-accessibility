@@ -1,0 +1,24 @@
+{% comment %}
+  Paid Features > custom links shown in the widget
+    statement_link       custom accessibility statement page
+    report_problem_link  custom "report a problem" page
+  Empty is allowed; otherwise a full http(s) link (js/paid-features.js).
+{% endcomment %}
+{% for link in paid_links %}
+  <section class="aioa-card" aria-labelledby="{{ link.name }}-title">
+    <h2 class="aioa-feature-title" id="{{ link.name }}-title">
+      <span class="aioa-feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{{ link.icon|safe }}</svg>
+      </span>
+      <label for="{{ link.name }}">{{ link.title }}</label>
+    </h2>
+    <div class="aioa-affix aioa-link-input" data-for="{{ link.name }}">
+      <span class="aioa-affix-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+      </span>
+      <input type="url" id="{{ link.name }}" name="{{ link.name }}" inputmode="url" autocomplete="off" spellcheck="false"
+        placeholder="{{ link.placeholder }}" aria-describedby="{{ link.name }}-error" />
+    </div>
+    <p class="aioa-error" id="{{ link.name }}-error" hidden></p>
+  </section>
+{% endfor %}

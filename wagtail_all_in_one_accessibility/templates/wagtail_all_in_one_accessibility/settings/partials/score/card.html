@@ -1,0 +1,43 @@
+{% comment %}
+  Accessibility Score card: status, score ring and three figures.
+  Included twice by partials/accessibility-score.html:
+    live   - filled by js/score.js from the route action fetchScanDetails ([data-field] elements)
+    sample - fixed example values behind the free plan blur (no ids)
+
+  sample: True / False
+{% endcomment %}
+<section class="aioa-card aioa-score" data-level="compliant"{% if not sample %} id="score-card" aria-labelledby="score-title" hidden{% endif %}>
+  <div class="aioa-score-head">
+    <h2{% if not sample %} id="score-title"{% endif %}>Accessibility Score</h2>
+    <p class="aioa-score-status" data-field="status">{% if sample %}Compliant{% endif %}</p>
+  </div>
+
+  <div class="aioa-score-body">
+    <!-- Score ring: --p is the score in percent -->
+    <div class="aioa-donut" style="--p:{% if sample %}98{% else %}0{% endif %}" role="img" aria-label="Accessibility score {% if sample %}98{% else %}0{% endif %}%">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="aioa-donut-track" cx="60" cy="60" r="52" />
+        <circle class="aioa-donut-bar" cx="60" cy="60" r="52" pathLength="100" />
+      </svg>
+      <span class="aioa-donut-value" aria-hidden="true"><b data-field="score">{% if sample %}98{% endif %}</b><small>%</small></span>
+    </div>
+
+    <div class="aioa-score-stats">
+      {% for stat in score_stats %}
+        <div class="aioa-stat">
+          <p class="aioa-stat-value" data-field="{{ stat.value }}">{% if sample %}{{ stat.sample_value }}{% endif %}</p>
+          <p class="aioa-stat-label">{{ stat.label }}</p>
+          <p class="aioa-stat-count" data-field="{{ stat.count }}">{% if sample %}{{ stat.sample_count }}{% endif %}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if not sample %}
+    <!-- Last scan date and PDF report (when the API has one) -->
+    <p class="aioa-score-foot">
+      <span data-field="last-scan"></span>
+      <a data-field="report" href="#" target="_blank" rel="noopener" hidden>Download PDF report<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </p>
+  {% endif %}
+</section>

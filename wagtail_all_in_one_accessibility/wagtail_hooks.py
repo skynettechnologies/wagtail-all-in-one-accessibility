@@ -1,87 +1,85 @@
 # wagtail_hooks.py
-from django.templatetags.static import static
-from django.urls import reverse
-from django.utils.html import format_html
+"""
+Wires the "All in One Accessibility" settings page into the Wagtail admin.
+
+  * register_admin_urls   the page   /admin/all-in-one-accessibility/
+                          its AJAX route  /admin/all-in-one-accessibility/route/
+  * register_admin_menu_item   the top-level sidebar entry that opens the page
+  * register_permissions  lists the package's "change" permission in the
+                          Wagtail group editor (Settings section), so editors
+                          other than superusers can be allowed to open the page
+  * register_icons        the sidebar icon
+
+The widget settings live at Skynet and are read and saved from the page, so
+the AllInOneAccessibility model is no longer a Wagtail setting (no
+@register_setting, no form); it is only kept for existing installs.
+"""
+
+from django.contrib.auth.models import Permission
+from django.http import JsonResponse
+from django.urls import path, reverse
 from django.utils.text import capfirst
 
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 
-# NOTE: these paths are namespaced under the app's own static folder
-# (static/wagtail_all_in_one_accessibility/...), matching Django/Wagtail's
-# app static-file convention. The previous version referenced bare
-# "/static/js/..." and "/static/css/..." paths, which only ever resolved by
-# accident (any other installed app shipping a "js" or "css" static folder
-# would silently shadow or be shadowed by these files) and would 404 outright
-# under STATICFILES_STORAGE backends that hash/namespace files (e.g.
-# ManifestStaticFilesStorage). Using `static()` resolves correctly regardless
-# of STATIC_URL, storage backend, or CDN configuration.
+from . import views
+
+PERMISSION = "wagtail_all_in_one_accessibility.change_allinoneaccessibility"
 
 
-@hooks.register("insert_global_admin_js")
-def global_admin_js():
-    # Both scripts are no-ops on pages that don't have their target fields,
-    # so it's safe (and necessary) to load them globally.
-    #
-    # IMPORTANT: fill_domain_url.js used to be registered via
-    # `insert_editor_js`, a hook that Wagtail only renders on the *Page*
-    # editor template. The All in One Accessibility settings screen is a
-    # generic-settings edit view, not a page editor, so that hook never fired
-    # there and the hidden `domain_url` field was never populated on the
-    # settings form. Registering both scripts here (a hook that
-    # `admin_base.html` renders on every admin page) fixes that.
-    return format_html(
-        '<script src="{}"></script>\n<script src="{}"></script>',
-        static("wagtail_all_in_one_accessibility/js/conditional_fields.js"),
-        static("wagtail_all_in_one_accessibility/js/fill_domain_url.js"),
-    )
-
-
-@hooks.register("insert_global_admin_css")
-def global_admin_css():
-    return format_html(
-        '<link rel="stylesheet" href="{}">',
-        static("wagtail_all_in_one_accessibility/css/admin.css"),
-    )
-
-
-@hooks.register("register_icons")
-def register_icons(icons):
-    return icons + ["wagtail_all_in_one_accessibility/accessibility.svg"]
+def _can_change(user):
+    return user.is_active and user.has_perm(PERMISSION)
 
 
 # ---------------------------------------------------------------------------
-# Top-level "All in One Accessibility" menu item
+# Admin URLs
 # ---------------------------------------------------------------------------
-#
-# `@register_setting` on AllInOneAccessibility (see models.py) is what wires
-# up the singleton settings row -- `.load()`, permissions, the admin
-# URL-finder, and the edit view at `wagtailsettings:edit`. That's all still
-# needed. What it does NOT let you configure is *where* the menu entry it
-# creates lives: `wagtail.contrib.settings.registry.Registry.register()`
-# unconditionally registers into the `register_settings_menu_item` hook, so
-# the entry always nests under Settings with no opt-out.
-#
-# To surface it as its own top-level sidebar item instead (matching how
-# sibling plugins like the accessibility scanner appear), we add a second
-# menu item under `register_admin_menu_item` pointing at the exact same edit
-# URL, then use `construct_settings_menu` to drop the original entry back out
-# of the Settings submenu -- otherwise it would show up in both places.
 
 
-def _aioa_edit_url():
-    return reverse(
-        "wagtailsettings:edit",
-        args=["wagtail_all_in_one_accessibility", "allinoneaccessibility"],
+def settings_view(request):
+    """The settings page (GET)."""
+    if not _can_change(request.user):
+        from wagtail.admin.auth import permission_denied
+
+        return permission_denied(request)
+    return views.settings_page(
+        request,
+        route_url=reverse("wagtail_all_in_one_accessibility_route"),
     )
+
+
+def route_view(request):
+    """AJAX router of the page (JSON)."""
+    if not _can_change(request.user):
+        return JsonResponse({"error": "You do not have permission to change these settings."}, status=403)
+    return views.route(request)
+
+
+@hooks.register("register_admin_urls")
+def register_aioa_admin_urls():
+    return [
+        path(
+            "all-in-one-accessibility/",
+            settings_view,
+            name="wagtail_all_in_one_accessibility",
+        ),
+        path(
+            "all-in-one-accessibility/route/",
+            route_view,
+            name="wagtail_all_in_one_accessibility_route",
+        ),
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Sidebar entry
+# ---------------------------------------------------------------------------
 
 
 class AllInOneAccessibilityMenuItem(MenuItem):
     def is_shown(self, request):
-        from .models import AllInOneAccessibility
-
-        permission_policy = AllInOneAccessibility.get_permission_policy()
-        return permission_policy.user_has_permission(request.user, "change")
+        return _can_change(request.user)
 
 
 @hooks.register("register_admin_menu_item")
@@ -90,15 +88,27 @@ def register_aioa_admin_menu_item():
 
     return AllInOneAccessibilityMenuItem(
         capfirst(AllInOneAccessibility._meta.verbose_name),
-        _aioa_edit_url(),
+        reverse("wagtail_all_in_one_accessibility"),
         name="all-in-one-accessibility",
         icon_name="accessibility",
         order=9001,  # just after core items (Pages/Images/Documents/Reports), before Settings (10000)
     )
 
 
-@hooks.register("construct_settings_menu")
-def hide_aioa_from_settings_menu(request, menu_items):
-    # Registered by `@register_setting` in models.py. Removed here so it
-    # only appears via the top-level menu item above, not in both places.
-    menu_items[:] = [item for item in menu_items if item.name != "all-in-one-accessibility"]
+# ---------------------------------------------------------------------------
+# Permission, icon
+# ---------------------------------------------------------------------------
+
+
+@hooks.register("register_permissions")
+def register_aioa_permissions():
+    return Permission.objects.filter(
+        content_type__app_label="wagtail_all_in_one_accessibility",
+        content_type__model="allinoneaccessibility",
+        codename="change_allinoneaccessibility",
+    )
+
+
+@hooks.register("register_icons")
+def register_icons(icons):
+    return icons + ["wagtail_all_in_one_accessibility/accessibility.svg"]

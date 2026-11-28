@@ -1,0 +1,64 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static %}
+{% comment %}
+  Page of the All in One Accessibility settings, rendered INSIDE the Wagtail admin
+  (sidebar, page header and theme of the admin around it), like any other admin page.
+  The page sections are in partials/. Rendered by views.py settings_page.
+  Context: boot (printed as JSON for the scripts), logo_path, ... see views.py
+{% endcomment %}
+
+{% block titletag %}All in One Accessibility{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <!-- Stylesheets in cascade order (all scoped to .aioa-root) -->
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/tokens.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/base.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/components.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/banners.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/settings.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/tabs.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/paid.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/score.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'wagtail_all_in_one_accessibility/css/responsive.css' %}?v={{ asset_version }}">
+{% endblock %}
+
+{% block content %}
+  <div class="aioa-root">
+    <div class="aioa-page">
+      <div class="aioa-inner">
+        {% include 'wagtail_all_in_one_accessibility/settings/partials/header.html' %}
+        {% include 'wagtail_all_in_one_accessibility/settings/partials/status.html' %}
+
+        <!-- Settings (shown once loading has finished) -->
+        <div id="settings_block" hidden>
+          {% include 'wagtail_all_in_one_accessibility/settings/partials/upgrade-banner.html' %}
+          {% include 'wagtail_all_in_one_accessibility/settings/partials/paid-banner.html' %}
+          {% include 'wagtail_all_in_one_accessibility/settings/partials/site-strip.html' %}
+          {% include 'wagtail_all_in_one_accessibility/settings/partials/settings-form.html' %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notifications (js/ui.js). Outside .aioa-page so position: fixed is relative to the window. -->
+    <div class="aioa-toasts" id="toasts" aria-live="polite"></div>
+  </div>
+
+  <!-- Boot data for the scripts -->
+  {{ boot|json_script:"aioa-boot" }}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <!-- Scripts in dependency order. extra_js can be printed in the <head>, so they are deferred: they run in this order once the page has been parsed. -->
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/core.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/ui.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/tabs.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/plan.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/paid-features.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/score.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/settings-form.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/save.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/dashboard.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'wagtail_all_in_one_accessibility/js/app.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}
